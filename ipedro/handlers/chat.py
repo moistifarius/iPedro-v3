@@ -1258,6 +1258,10 @@ def build_router(rt: Runtime) -> Router:
         owner_dm = tools_on and introspection.is_owner_dm(
             msg.chat.id, msg.chat.type, rt.settings.owner_id,
         )
+        # Rusty (Dale) may look up a member's user id for his owner. Same in
+        # every chat; who may use it is checked when it is called
+        # (introspection._look_up_user_id), so it never varies by speaker.
+        lookup_on = bool(tools_on and ident.dale_flavor)
         # Dale alone may pass a message on to another chat, and only from a
         # chat tuned into the ether or the owner's DM. Decided by the chat,
         # like the rest of the tool set, so it never varies by speaker. Not
@@ -1339,6 +1343,7 @@ def build_router(rt: Runtime) -> Router:
                     text, is_error = await introspection.run_tool(
                         rt, chat_id=msg.chat.id, owner_dm=owner_dm,
                         name=name, args=args, asker=asker,
+                        speaker_id=from_user_id, lookup_on=lookup_on,
                     )
                     if name == relay.TOOL_NAME and not is_error:
                         relayed = True
@@ -1348,6 +1353,7 @@ def build_router(rt: Runtime) -> Router:
                     ctx.messages,
                     tools=introspection.tools_for(
                         owner_dm=owner_dm, relay_on=asker is not None,
+                        lookup_on=lookup_on,
                     ),
                     run_tool=_run_tool, max_tokens=ident.reply_tokens,
                     chat_id=msg.chat.id, **advisor_kw,

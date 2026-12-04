@@ -266,7 +266,7 @@ async def test_a_group_reply_offers_only_that_groups_records(monkeypatch):
 
     rt.openai.chat.assert_not_awaited()
     kw = rt.openai.chat_with_tools.await_args.kwargs
-    assert [t["name"] for t in kw["tools"]] == ["check_my_records"]
+    assert [t["name"] for t in kw["tools"]] == ["check_my_records", "look_up_user_id"]
     assert "check_my_records" in captured["capabilities"]
     assert "list_my_chats" not in captured["capabilities"]
 
@@ -283,6 +283,7 @@ async def test_the_owner_dm_reply_offers_the_cross_chat_tools(monkeypatch):
     assert [t["name"] for t in kw["tools"]] == [
         "check_my_records", "list_my_chats", "check_my_health",
         "pass_it_along",        # Dale only; see tests/test_relay.py
+        "look_up_user_id",      # Dale only; the owner alone gets an answer
     ]
     assert "list_my_chats" in captured["capabilities"]
 
